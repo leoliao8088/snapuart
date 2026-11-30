@@ -49,11 +49,19 @@ jobs:
           cd work/host
           npx electron-builder --mac --universal --publish never
 
-      - name: Upload installers to release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Save installers as build artifacts
         run: |
-          set -e
           cd work/host/release
           ls -lh *.dmg *.zip
-          gh release upload v$VERSION *.dmg *.zip -R leoliao8088/snapuart --clobber
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-dmg
+          path: work/host/release/*.dmg
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-zip
+          path: work/host/release/*.zip
+          if-no-files-found: error
