@@ -7,9 +7,14 @@ on:
         description: 'snapUART Host version'
         required: true
         default: '0.1.4'
+  push:
+    branches: [ 'build-mac-trigger' ]
 
 permissions:
   contents: write
+
+env:
+  VERSION: ${{ github.event.inputs.version || '0.1.4' }}
 
 jobs:
   mac:
@@ -21,7 +26,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          VER="${{ github.event.inputs.version }}"
+          VER="$VERSION"
           ASSET="host-source-$VER.zip"
           echo "Building macOS installer for v$VER"
           ID=$(gh api repos/leoliao8088/snapuart/releases/tags/v$VER --jq ".assets[] | select(.name==\"$ASSET\") | .id")
@@ -51,4 +56,4 @@ jobs:
           set -e
           cd work/host/release
           ls -lh *.dmg *.zip
-          gh release upload v${{ github.event.inputs.version }} *.dmg *.zip --clobber
+          gh release upload v$VERSION *.dmg *.zip --clobber
