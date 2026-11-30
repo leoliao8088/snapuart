@@ -1,0 +1,54 @@
+name: Build snapUART macOS installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'snapUART Host version'
+        required: true
+        default: '0.1.4'
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    runs-on: macos-14
+    timeout-minutes: 45
+    steps:
+      - name: Download source snapshot
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          VER="${{ github.event.inputs.version }}"
+          ASSET="host-source-$VER.zip"
+          echo "Building macOS installer for v$VER"
+          ID=$(gh api repos/leoliao8088/snapuart/releases/tags/v$VER --jq ".assets[] | select(.name==\"$ASSET\") | .id")
+          test -n "$ID"
+          gh api "repos/leoliao8088/snapuart/releases/assets/$ID" -H 'Accept: application/octet-stream' > src.zip
+          unzip -q src.zip -d work
+          ls -la work/host
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: |
+          cd work/host
+          npm install --no-audit --no-fund
+
+      - name: Build DMG and ZIP
+        run: |
+          cd work/host
+          npx electron-builder --mac --universal --publish never
+
+      - name: Upload installers to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          cd work/host/release
+          ls -lh *.dmg *.zip
+          gh release upload v${{ github.event.inputs.version }} *.dmg *.zip --clobber
