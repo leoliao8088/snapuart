@@ -56,4 +56,4 @@ jobs:
           set -e
           cd work/host/release
           ls -lh *.dmg *.zip
-          gh release upload v$VERSION *.dmg *.zip --clobber
+          gh release upload v$VERSION *.dmg *.zip -R leoliao8088/snapuart --clobber
