@@ -14,7 +14,7 @@ permissions:
   contents: write
 
 env:
-  VERSION: ${{ github.event.inputs.version || '0.1.4' }}
+  VERSION: ${{ github.event.inputs.version || '0.1.6' }}
 
 jobs:
   mac:
