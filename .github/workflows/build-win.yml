@@ -1,0 +1,36 @@
+name: Build snapUART Windows installer
+on:
+  push:
+    branches: [ 'build-win-trigger' ]
+permissions:
+  contents: write
+env:
+  VERSION: '0.1.6'
+jobs:
+  win:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - name: Download source snapshot
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -e
+          VER="$VERSION"; ASSET="host-source-$VER.zip"
+          gh release download v$VER --repo leoliao8088/snapuart --pattern "$ASSET" --dir .
+          mv "$ASSET" src.zip
+          unzip -q src.zip -d work
+          ls -la work/host
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install dependencies
+        run: cd work/host; npm install --no-audit --no-fund
+      - name: Build NSIS installer
+        run: cd work/host; npx electron-builder --win --x64 --config.directories.output=release-0.1.6
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-exe
+          path: work/host/release-0.1.6/*.exe
+          if-no-files-found: error
