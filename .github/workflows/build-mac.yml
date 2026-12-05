@@ -1,4 +1,5 @@
 name: Build snapUART macOS installer
+# mac12 build v0.1.7 1796434769
 # rebuild v0.1.7 (ASCII-only source snapshot) 1796433412
 
 on:
